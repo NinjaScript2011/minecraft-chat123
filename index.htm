@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Chat Minecraft Privé</title>
+  <style>
+    body {
+      background-color: #1e1e1e;
+      font-family: sans-serif;
+      color: white;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #00ff99;
+    }
+    #messages {
+      background-color: #2a2a2a;
+      padding: 15px;
+      height: 300px;
+      overflow-y: auto;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .msg {
+      margin-bottom: 10px;
+      padding: 5px;
+      background-color: rgba(255,255,255,0.1);
+      border-radius: 6px;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      margin-top: 5px;
+    }
+    #name {
+      width: 30%;
+    }
+    #message {
+      width: 60%;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>💬 Chat Minecraft Privé</h1>
+
+  <div id="messages"></div>
+
+  <input type="text" id="name" placeholder="Ton nom">
+  <input type="text" id="message" placeholder="Écris un message">
+  <button onclick="sendMessage()">Envoyer</button>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+  <script>
+    // Remplace ici par ta propre configuration Firebase :
+    const firebaseConfig = {
+      apiKey: "AIzaSyDxbkNr1dKl-GzRY8dWl5YE4TqVgx4xrx0",
+      authDomain: "private-chat-ac485.firebaseapp.com",
+      projectId: "private-chat-ac485",
+      storageBucket: "private-chat-ac485.firebasestorage.app",
+      messagingSenderId: "171201365395",
+      appId: "1:171201365395:web:0104eed6af67c0274f5466",
+      databaseURL: "https://private-chat-ac485-default-rtdb.firebaseio.com"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // Fonction d'envoi
+    function sendMessage() {
+      const name = document.getElementById("name").value;
+      const message = document.getElementById("message").value;
+      if (name && message) {
+        db.ref("messages").push({
+          name: name,
+          text: message,
+          timestamp: Date.now()
+        });
+        document.getElementById("message").value = "";
+      }
+    }
+
+    // Affichage en temps réel
+    db.ref("messages").on("value", snapshot => {
+      const data = snapshot.val();
+      const messagesDiv = document.getElementById("messages");
+      messagesDiv.innerHTML = "";
+      for (let key in data) {
+        const msg = data[key];
+        const el = document.createElement("div");
+        el.classList.add("msg");
+        el.textContent = `${msg.name}: ${msg.text}`;
+        messagesDiv.appendChild(el);
+      }
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+  </script>
+
+</body>
+</html>
